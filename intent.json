@@ -1,0 +1,25 @@
+{
+  "site_cidr": "10.3.0.0/16",
+  "lan_ids": [
+    10,
+    20,
+    30,
+    40
+  ],
+  "wan_count": 0,
+  "http_port": 80,
+  "acls": [
+    {
+      "number": 101,
+      "server_offset": 10
+    },
+    {
+      "number": 102,
+      "server_offset": 11
+    },
+    {
+      "number": 103,
+      "server_offset": 11
+    }
+  ]
+}

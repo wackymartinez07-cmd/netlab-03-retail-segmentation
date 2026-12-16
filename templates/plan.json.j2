@@ -1,0 +1,290 @@
+{% set lan0 = lan[intent.lan_ids[0] | string] %}
+{% set lan1 = lan[intent.lan_ids[1] | string] %}
+{% set lan2 = lan[intent.lan_ids[2] | string] %}
+{% set lan3 = lan[intent.lan_ids[3] | string] %}
+{
+  "name": "netlab-3",
+  "devices": [
+    {
+      "name": "SW1",
+      "model": "2960-24TT",
+      "category": "switch",
+      "role": "access_switch",
+      "x": 935,
+      "y": 290,
+      "interfaces": {},
+      "gateway": "",
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": 0,
+      "wireless": false,
+      "ap": ""
+    },
+    {
+      "name": "R1",
+      "model": "2911",
+      "category": "router",
+      "role": "core_router",
+      "x": 935,
+      "y": 85,
+      "interfaces": {
+        {{ ('GigabitEthernet0/0.' ~ lan0.id) | to_json }}: {{ (lan0.host['1'] ~ '/' ~ lan0.bits) | to_json }},
+        {{ ('GigabitEthernet0/0.' ~ lan1.id) | to_json }}: {{ (lan1.host['1'] ~ '/' ~ lan1.bits) | to_json }},
+        {{ ('GigabitEthernet0/0.' ~ lan2.id) | to_json }}: {{ (lan2.host['1'] ~ '/' ~ lan2.bits) | to_json }},
+        {{ ('GigabitEthernet0/0.' ~ lan3.id) | to_json }}: {{ (lan3.host['1'] ~ '/' ~ lan3.bits) | to_json }}
+      },
+      "gateway": "",
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": 0,
+      "wireless": false,
+      "ap": ""
+    },
+    {
+      "name": "PC1",
+      "model": "PC-PT",
+      "category": "pc",
+      "role": "end_host",
+      "x": 245,
+      "y": 535,
+      "interfaces": {
+        "FastEthernet0": {{ (lan0.host['11'] ~ '/' ~ lan0.bits) | to_json }}
+      },
+      "gateway": {{ (lan0.host['1']) | to_json }},
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": {{ (lan0.id) | to_json }},
+      "wireless": false,
+      "ap": ""
+    },
+    {
+      "name": "PC2",
+      "model": "PC-PT",
+      "category": "pc",
+      "role": "end_host",
+      "x": 590,
+      "y": 535,
+      "interfaces": {
+        "FastEthernet0": {{ (lan1.host['11'] ~ '/' ~ lan1.bits) | to_json }}
+      },
+      "gateway": {{ (lan1.host['1']) | to_json }},
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": {{ (lan1.id) | to_json }},
+      "wireless": false,
+      "ap": ""
+    },
+    {
+      "name": "PC3",
+      "model": "PC-PT",
+      "category": "pc",
+      "role": "end_host",
+      "x": 935,
+      "y": 535,
+      "interfaces": {
+        "FastEthernet0": {{ (lan2.host['11'] ~ '/' ~ lan2.bits) | to_json }}
+      },
+      "gateway": {{ (lan2.host['1']) | to_json }},
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": {{ (lan2.id) | to_json }},
+      "wireless": false,
+      "ap": ""
+    },
+    {
+      "name": "SRV1",
+      "model": "Server-PT",
+      "category": "server",
+      "role": "server_host",
+      "x": 1280,
+      "y": 535,
+      "interfaces": {
+        "FastEthernet0": {{ (lan3.host['10'] ~ '/' ~ lan3.bits) | to_json }}
+      },
+      "gateway": {{ (lan3.host['1']) | to_json }},
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": {{ (lan3.id) | to_json }},
+      "wireless": false,
+      "ap": ""
+    },
+    {
+      "name": "SRV2",
+      "model": "Server-PT",
+      "category": "server",
+      "role": "server_host",
+      "x": 1625,
+      "y": 535,
+      "interfaces": {
+        "FastEthernet0": {{ (lan3.host['11'] ~ '/' ~ lan3.bits) | to_json }}
+      },
+      "gateway": {{ (lan3.host['1']) | to_json }},
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": {{ (lan3.id) | to_json }},
+      "wireless": false,
+      "ap": ""
+    }
+  ],
+  "modules": [],
+  "links": [
+    {
+      "device_a": "R1",
+      "port_a": "GigabitEthernet0/0",
+      "device_b": "SW1",
+      "port_b": "GigabitEthernet0/1",
+      "cable": "straight"
+    },
+    {
+      "device_a": "SW1",
+      "port_a": "FastEthernet0/1",
+      "device_b": "PC1",
+      "port_b": "FastEthernet0",
+      "cable": "straight"
+    },
+    {
+      "device_a": "SW1",
+      "port_a": "FastEthernet0/2",
+      "device_b": "PC2",
+      "port_b": "FastEthernet0",
+      "cable": "straight"
+    },
+    {
+      "device_a": "SW1",
+      "port_a": "FastEthernet0/3",
+      "device_b": "PC3",
+      "port_b": "FastEthernet0",
+      "cable": "straight"
+    },
+    {
+      "device_a": "SW1",
+      "port_a": "FastEthernet0/4",
+      "device_b": "SRV1",
+      "port_b": "FastEthernet0",
+      "cable": "straight"
+    },
+    {
+      "device_a": "SW1",
+      "port_a": "FastEthernet0/5",
+      "device_b": "SRV2",
+      "port_b": "FastEthernet0",
+      "cable": "straight"
+    }
+  ],
+  "dhcp_pools": [],
+  "static_routes": [],
+  "ospf_configs": [],
+  "rip_configs": [],
+  "eigrp_configs": [],
+  "vlans": [
+    {
+      "vlan_id": {{ (lan0.id) | to_json }},
+      "name": {{ ('VLAN' ~ lan0.id) | to_json }},
+      "subnet": {{ (lan0.cidr) | to_json }}
+    },
+    {
+      "vlan_id": {{ (lan1.id) | to_json }},
+      "name": {{ ('VLAN' ~ lan1.id) | to_json }},
+      "subnet": {{ (lan1.cidr) | to_json }}
+    },
+    {
+      "vlan_id": {{ (lan2.id) | to_json }},
+      "name": {{ ('VLAN' ~ lan2.id) | to_json }},
+      "subnet": {{ (lan2.cidr) | to_json }}
+    },
+    {
+      "vlan_id": {{ (lan3.id) | to_json }},
+      "name": {{ ('VLAN' ~ lan3.id) | to_json }},
+      "subnet": {{ (lan3.cidr) | to_json }}
+    }
+  ],
+  "access_ports": [
+    {
+      "switch": "SW1",
+      "port": "FastEthernet0/1",
+      "vlan_id": {{ (lan0.id) | to_json }}
+    },
+    {
+      "switch": "SW1",
+      "port": "FastEthernet0/2",
+      "vlan_id": {{ (lan1.id) | to_json }}
+    },
+    {
+      "switch": "SW1",
+      "port": "FastEthernet0/3",
+      "vlan_id": {{ (lan2.id) | to_json }}
+    },
+    {
+      "switch": "SW1",
+      "port": "FastEthernet0/4",
+      "vlan_id": {{ (lan3.id) | to_json }}
+    },
+    {
+      "switch": "SW1",
+      "port": "FastEthernet0/5",
+      "vlan_id": {{ (lan3.id) | to_json }}
+    }
+  ],
+  "trunks": [
+    {
+      "switch": "SW1",
+      "port": "GigabitEthernet0/1",
+      "allowed_vlans": {{ (intent.lan_ids) | to_json }},
+      "native_vlan": 1,
+      "encapsulation": "dot1q"
+    }
+  ],
+  "subinterfaces": [
+    {
+      "router": "R1",
+      "parent_port": "GigabitEthernet0/0",
+      "vlan_id": {{ (lan0.id) | to_json }},
+      "ip_cidr": {{ (lan0.host['1'] ~ '/' ~ lan0.bits) | to_json }},
+      "encapsulation": "dot1Q"
+    },
+    {
+      "router": "R1",
+      "parent_port": "GigabitEthernet0/0",
+      "vlan_id": {{ (lan1.id) | to_json }},
+      "ip_cidr": {{ (lan1.host['1'] ~ '/' ~ lan1.bits) | to_json }},
+      "encapsulation": "dot1Q"
+    },
+    {
+      "router": "R1",
+      "parent_port": "GigabitEthernet0/0",
+      "vlan_id": {{ (lan2.id) | to_json }},
+      "ip_cidr": {{ (lan2.host['1'] ~ '/' ~ lan2.bits) | to_json }},
+      "encapsulation": "dot1Q"
+    },
+    {
+      "router": "R1",
+      "parent_port": "GigabitEthernet0/0",
+      "vlan_id": {{ (lan3.id) | to_json }},
+      "ip_cidr": {{ (lan3.host['1'] ~ '/' ~ lan3.bits) | to_json }},
+      "encapsulation": "dot1Q"
+    }
+  ],
+  "validations": [],
+  "dual_stack": false,
+  "extra_cli": {
+    "R1": [
+      {{ ('access-list ' ~ intent.acls[0].number ~ ' permit tcp ' ~ lan0.network ~ ' ' ~ lan0.wildcard ~ ' host ' ~ lan3.host[intent.acls[0].server_offset | string] ~ ' eq ' ~ intent.http_port) | to_json }},
+      {{ ('access-list ' ~ intent.acls[0].number ~ ' deny ip any any') | to_json }},
+      {{ ('interface GigabitEthernet0/0.' ~ lan0.id) | to_json }},
+      {{ ('ip access-group ' ~ intent.acls[0].number ~ ' in') | to_json }},
+      "exit",
+      {{ ('access-list ' ~ intent.acls[1].number ~ ' permit tcp ' ~ lan1.network ~ ' ' ~ lan1.wildcard ~ ' host ' ~ lan3.host[intent.acls[1].server_offset | string] ~ ' eq ' ~ intent.http_port) | to_json }},
+      {{ ('access-list ' ~ intent.acls[1].number ~ ' deny ip any any') | to_json }},
+      {{ ('interface GigabitEthernet0/0.' ~ lan1.id) | to_json }},
+      {{ ('ip access-group ' ~ intent.acls[1].number ~ ' in') | to_json }},
+      "exit",
+      {{ ('access-list ' ~ intent.acls[2].number ~ ' permit tcp ' ~ lan2.network ~ ' ' ~ lan2.wildcard ~ ' host ' ~ lan3.host[intent.acls[2].server_offset | string] ~ ' eq ' ~ intent.http_port) | to_json }},
+      {{ ('access-list ' ~ intent.acls[2].number ~ ' deny ip any any') | to_json }},
+      {{ ('interface GigabitEthernet0/0.' ~ lan2.id) | to_json }},
+      {{ ('ip access-group ' ~ intent.acls[2].number ~ ' in') | to_json }},
+      "exit"
+    ]
+  },
+  "errors": [],
+  "warnings": []
+}

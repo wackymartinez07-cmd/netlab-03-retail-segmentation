@@ -1,0 +1,688 @@
+{
+  "lab": "netlab-03-retail-segmentation",
+  "packetTracer": "9.0.1.0858",
+  "sha256": {
+    "build/plan.json": "9a9150c82b737cc352694584ebdaa0eeec0d608f7b0884e9ae72df87c208dd58",
+    "lab.pkt": "633937c2251a274d5a4a5a8e33cfefbda58ea48371a84adcb87ebe62f2871d83",
+    "evidence/topology.png": "28fbbc8942aa6900a1181d9d422c90e769150c22dfd6bc5df0a45be3d04b0e24"
+  },
+  "packetBytes": 74050,
+  "devices": 7,
+  "links": 6,
+  "offline": {
+    "negativeTestsPassed": 7,
+    "secondBuildChanged": 0,
+    "validatorErrors": 0,
+    "validatorWarnings": 0
+  },
+  "checks": [
+    {
+      "phase": "baseline",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 7,
+        "links": 6,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 6,
+        "addressDifferences": [],
+        "unnumbered": [
+          "R1:GigabitEthernet0/0"
+        ],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "VLANs and trunks",
+      "source": "SW1",
+      "destination": "access and uplink ports",
+      "expectation": "assigned access VLANs, 802.1Q forwarding on configured trunks with native 1",
+      "actual": {
+        "access": [
+          [
+            10,
+            [
+              "FastEthernet0/1"
+            ]
+          ],
+          [
+            20,
+            [
+              "FastEthernet0/2"
+            ]
+          ],
+          [
+            30,
+            [
+              "FastEthernet0/3"
+            ]
+          ],
+          [
+            40,
+            [
+              "FastEthernet0/4",
+              "FastEthernet0/5"
+            ]
+          ]
+        ],
+        "trunk": [
+          "Gig0/1      on           802.1q         trunking      1",
+          "Gig0/1      10,20,30,40"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "inbound policy",
+      "source": "R1",
+      "destination": "client ingress",
+      "expectation": "permit only assigned HTTP destination before deny IP; enforce inbound",
+      "actual": {
+        "device": "R1",
+        "acls": [
+          {
+            "id": "101",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.3.10.0 0.0.0.255 host 10.3.40.10 eq www",
+              "deny ip any any"
+            ]
+          },
+          {
+            "id": "102",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.3.20.0 0.0.0.255 host 10.3.40.11 eq www",
+              "deny ip any any"
+            ]
+          },
+          {
+            "id": "103",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.3.30.0 0.0.0.255 host 10.3.40.11 eq www",
+              "deny ip any any"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "port": "GigabitEthernet0/0.10",
+            "acl_in": "101",
+            "acl_out": ""
+          },
+          {
+            "port": "GigabitEthernet0/0.20",
+            "acl_in": "102",
+            "acl_out": ""
+          },
+          {
+            "port": "GigabitEthernet0/0.30",
+            "acl_in": "103",
+            "acl_out": ""
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.3.10.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.3.20.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.3.30.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.3.40.0/24",
+          "protocol": "C"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.3.10.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.10",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.3.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.20",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.3.30.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.30",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.3.40.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.40",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://10.3.40.10",
+      "expectation": "retrieve netlab-03-SRV1",
+      "actual": {
+        "url": "http://10.3.40.10",
+        "text": "netlab-03-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC2",
+      "destination": "http://10.3.40.11",
+      "expectation": "retrieve netlab-03-SRV2",
+      "actual": {
+        "url": "http://10.3.40.11",
+        "text": "netlab-03-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC3",
+      "destination": "http://10.3.40.11",
+      "expectation": "retrieve netlab-03-SRV2",
+      "actual": {
+        "url": "http://10.3.40.11",
+        "text": "netlab-03-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP deny",
+      "source": "PC2",
+      "destination": "http://10.3.40.10",
+      "expectation": "failed transaction and increased ACL 102 denies",
+      "actual": {
+        "transaction": "PC2 → http://10.3.40.10: no answer within 10s (right IP/DNS? HTTP on at the server? is there a route?).",
+        "acl": 102,
+        "deniedBefore": 12,
+        "deniedAfter": 24
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP deny",
+      "source": "PC3",
+      "destination": "http://10.3.40.10",
+      "expectation": "failed transaction and increased ACL 103 denies",
+      "actual": {
+        "transaction": "PC3 → http://10.3.40.10: no answer within 10s (right IP/DNS? HTTP on at the server? is there a route?).",
+        "acl": 103,
+        "deniedBefore": 0,
+        "deniedAfter": 12
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP deny",
+      "source": "PC1",
+      "destination": "http://10.3.40.11",
+      "expectation": "failed transaction and increased ACL 101 denies",
+      "actual": {
+        "transaction": "PC1 → http://10.3.40.11: no answer within 10s (right IP/DNS? HTTP on at the server? is there a route?).",
+        "acl": 101,
+        "deniedBefore": 5,
+        "deniedAfter": 17
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP deny",
+      "source": "PC3",
+      "destination": "10.3.10.11",
+      "expectation": "failed transaction and increased ACL 103 denies",
+      "actual": {
+        "transaction": "PC3 → 10.3.10.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+        "acl": 103,
+        "deniedBefore": 12,
+        "deniedAfter": 16
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "gateway ICMP delivery control",
+      "source": "R1",
+      "destination": "PC1",
+      "expectation": "till receives echo and sends reply; R1 filters return on VLAN 10",
+      "actual": [
+        {
+          "device": "R1",
+          "ingress": null,
+          "egress": "GigabitEthernet0/0",
+          "decisions": [
+            "The Ping process creates an ICMP Echo Request message and sends it to the lower process."
+          ]
+        },
+        {
+          "device": "PC1",
+          "ingress": "FastEthernet0",
+          "egress": "FastEthernet0",
+          "decisions": [
+            "The ICMP process received an Echo Request message.",
+            "The ICMP process replies to the Echo Request by setting ICMP type to Echo Reply.",
+            "The ICMP process sends an Echo Reply."
+          ]
+        },
+        {
+          "device": "R1",
+          "ingress": "GigabitEthernet0/0",
+          "egress": null,
+          "decisions": [
+            "The packet matches the criteria of the following statement: deny ip any any. The packet is denied and dropped."
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "startup configuration",
+      "source": "IOS",
+      "destination": "NVRAM",
+      "expectation": "all routers and switches confirm write memory",
+      "actual": [
+        [
+          "R1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 7,
+        "links": 6,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 6,
+        "addressDifferences": [],
+        "unnumbered": [
+          "R1:GigabitEthernet0/0"
+        ],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "VLANs and trunks",
+      "source": "SW1",
+      "destination": "access and uplink ports",
+      "expectation": "assigned access VLANs, 802.1Q forwarding on configured trunks with native 1",
+      "actual": {
+        "access": [
+          [
+            10,
+            [
+              "FastEthernet0/1"
+            ]
+          ],
+          [
+            20,
+            [
+              "FastEthernet0/2"
+            ]
+          ],
+          [
+            30,
+            [
+              "FastEthernet0/3"
+            ]
+          ],
+          [
+            40,
+            [
+              "FastEthernet0/4",
+              "FastEthernet0/5"
+            ]
+          ]
+        ],
+        "trunk": [
+          "Gig0/1      on           802.1q         trunking      1",
+          "Gig0/1      10,20,30,40"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inbound policy",
+      "source": "R1",
+      "destination": "client ingress",
+      "expectation": "permit only assigned HTTP destination before deny IP; enforce inbound",
+      "actual": {
+        "device": "R1",
+        "acls": [
+          {
+            "id": "101",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.3.10.0 0.0.0.255 host 10.3.40.10 eq www",
+              "deny ip any any"
+            ]
+          },
+          {
+            "id": "102",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.3.20.0 0.0.0.255 host 10.3.40.11 eq www",
+              "deny ip any any"
+            ]
+          },
+          {
+            "id": "103",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.3.30.0 0.0.0.255 host 10.3.40.11 eq www",
+              "deny ip any any"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "port": "GigabitEthernet0/0.10",
+            "acl_in": "101",
+            "acl_out": ""
+          },
+          {
+            "port": "GigabitEthernet0/0.20",
+            "acl_in": "102",
+            "acl_out": ""
+          },
+          {
+            "port": "GigabitEthernet0/0.30",
+            "acl_in": "103",
+            "acl_out": ""
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.3.10.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.3.20.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.3.30.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.3.40.0/24",
+          "protocol": "C"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.3.10.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.10",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.3.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.20",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.3.30.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.30",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.3.40.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.40",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://10.3.40.10",
+      "expectation": "retrieve netlab-03-SRV1",
+      "actual": {
+        "url": "http://10.3.40.10",
+        "text": "netlab-03-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC2",
+      "destination": "http://10.3.40.11",
+      "expectation": "retrieve netlab-03-SRV2",
+      "actual": {
+        "url": "http://10.3.40.11",
+        "text": "netlab-03-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC3",
+      "destination": "http://10.3.40.11",
+      "expectation": "retrieve netlab-03-SRV2",
+      "actual": {
+        "url": "http://10.3.40.11",
+        "text": "netlab-03-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP deny",
+      "source": "PC2",
+      "destination": "http://10.3.40.10",
+      "expectation": "failed transaction and increased ACL 102 denies",
+      "actual": {
+        "transaction": "PC2 → http://10.3.40.10: no answer within 10s (right IP/DNS? HTTP on at the server? is there a route?).",
+        "acl": 102,
+        "deniedBefore": 0,
+        "deniedAfter": 12
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP deny",
+      "source": "PC3",
+      "destination": "http://10.3.40.10",
+      "expectation": "failed transaction and increased ACL 103 denies",
+      "actual": {
+        "transaction": "PC3 → http://10.3.40.10: no answer within 10s (right IP/DNS? HTTP on at the server? is there a route?).",
+        "acl": 103,
+        "deniedBefore": 0,
+        "deniedAfter": 12
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP deny",
+      "source": "PC1",
+      "destination": "http://10.3.40.11",
+      "expectation": "failed transaction and increased ACL 101 denies",
+      "actual": {
+        "transaction": "PC1 → http://10.3.40.11: no answer within 10s (right IP/DNS? HTTP on at the server? is there a route?).",
+        "acl": 101,
+        "deniedBefore": 0,
+        "deniedAfter": 12
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP deny",
+      "source": "PC3",
+      "destination": "10.3.10.11",
+      "expectation": "failed transaction and increased ACL 103 denies",
+      "actual": {
+        "transaction": "PC3 → 10.3.10.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+        "acl": 103,
+        "deniedBefore": 12,
+        "deniedAfter": 16
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "gateway ICMP delivery control",
+      "source": "R1",
+      "destination": "PC1",
+      "expectation": "till receives echo and sends reply; R1 filters return on VLAN 10",
+      "actual": [
+        {
+          "device": "R1",
+          "ingress": null,
+          "egress": "GigabitEthernet0/0",
+          "decisions": [
+            "The Ping process creates an ICMP Echo Request message and sends it to the lower process."
+          ]
+        },
+        {
+          "device": "R1",
+          "ingress": null,
+          "egress": null,
+          "decisions": [
+            "The Ping process creates an ICMP Echo Request message and sends it to the lower process."
+          ]
+        },
+        {
+          "device": "PC1",
+          "ingress": "FastEthernet0",
+          "egress": "FastEthernet0",
+          "decisions": [
+            "The ICMP process received an Echo Request message.",
+            "The ICMP process replies to the Echo Request by setting ICMP type to Echo Reply.",
+            "The ICMP process sends an Echo Reply."
+          ]
+        },
+        {
+          "device": "PC1",
+          "ingress": "FastEthernet0",
+          "egress": "FastEthernet0",
+          "decisions": [
+            "The ICMP process received an Echo Request message.",
+            "The ICMP process replies to the Echo Request by setting ICMP type to Echo Reply.",
+            "The ICMP process sends an Echo Reply."
+          ]
+        },
+        {
+          "device": "R1",
+          "ingress": "GigabitEthernet0/0",
+          "egress": null,
+          "decisions": [
+            "The packet matches the criteria of the following statement: deny ip any any. The packet is denied and dropped."
+          ]
+        },
+        {
+          "device": "R1",
+          "ingress": "GigabitEthernet0/0",
+          "egress": null,
+          "decisions": [
+            "The packet matches the criteria of the following statement: deny ip any any. The packet is denied and dropped."
+          ]
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
