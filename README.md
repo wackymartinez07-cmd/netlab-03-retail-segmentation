@@ -86,6 +86,12 @@ pt_simulation_mode {"on":false}
 
 Read `show access-lists` immediately before and after **each** prohibited request. A browser timeout alone is inconclusive. Compare the permitted request to that same server. For the gateway ping control, ACL 101 also blocks the till’s echo replies: inspect the simulation trace to confirm PC1 received the request and sent an echo reply before R1 dropped it. Return to Realtime even on a trace error. The successful till-to-payment web request independently establishes endpoint health.
 
+### Rebuild the editable diagram
+
+The saved project already contains the store story, access matrix and VLAN role cards. On a **fresh deployment only**, load [presentation.json](presentation.json). Pass its `description` to `pt_project_metadata`, then pass each object in `notes` directly to `pt_add_note` in order. Keep the HTML intact. These notes label the supplied design; update addresses and policy labels if you change it.
+
+Layout inspiration: [color-coded VLAN groups](https://github.com/dretcanu/enterprise-campus-network-design/blob/HEAD/diagrams/enterprise-topology.png).
+
 ### Persistence and scope
 
 After all normal checks pass, call `pt_cli` with `commands=["enable","write memory"]` on R1, SW1. Require IOS confirmation. Save with `pt_save_project(filename="lab.pkt", directory=<new absolute directory>, overwrite=false)`, check its nonzero size, then `pt_open_project(path=<absolute saved file>)`. Advance time, repeat the inventory and normal probes without setup, and capture `pt_screenshot(filename="netlab-03-retail-segmentation")`. Verify project identity before restoring the clean baseline.
